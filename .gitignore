@@ -5,3 +5,7 @@ target/
 result
 result-*
 
+# Personal Advent of Code inputs. Commit sample fixtures in src/test/resources.
+/input/*
+!/input/.gitkeep
+

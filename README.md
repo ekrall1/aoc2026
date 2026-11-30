@@ -57,8 +57,10 @@ implements the `Day` interface. To add another day:
 1. Add `Day02.java` beside `Day01.java`.
 2. Add `case 2 -> new Day02();` to `Days.forDay`.
 3. Add `Day02Test.java` under the matching test package.
-4. Put example input in `src/test/resources/day02.txt` and puzzle input in
-   `input/day02.txt`.
+4. Commit example input as `src/test/resources/day02.txt`. Load it from the
+   test classpath, as `Day01Test` does, so Maven and CI use the same fixture.
+   Keep personal puzzle input in `input/day02.txt`. Git ignores files under
+   `input/` except the directory placeholder.
 
 Day classes receive the entire input as a string and own their parsing. Shared
 utilities can be introduced later if repeated code actually emerges.
