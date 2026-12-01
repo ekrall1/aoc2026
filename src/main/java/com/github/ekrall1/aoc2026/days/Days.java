@@ -6,6 +6,7 @@ public final class Days {
     public static Day forDay(int day) {
         return switch (day) {
             case 1 -> new Day01();
+            case 2 -> new Day02();
             default -> throw new IllegalArgumentException("Day " + day + " is not implemented yet");
         };
     }
