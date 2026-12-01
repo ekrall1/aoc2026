@@ -16,13 +16,17 @@ final class Day01Test {
         try (var sample = Day01Test.class.getResourceAsStream("/day01.txt")) {
             assertNotNull(sample, "Missing test fixture /day01.txt");
             String input = new String(sample.readAllBytes(), StandardCharsets.UTF_8);
-            assertEquals("11", day.part1(input));
+            assertEquals("186276", day.part1(input));
         }
     }
 
     @Test
-    void part2StartsAsNotImplemented() {
-        assertThrows(UnsupportedOperationException.class, () -> day.part2(""));
+    void part2StartsAsNotImplemented() throws IOException {
+        try (var sample = Day01Test.class.getResourceAsStream("/day01.txt")) {
+            assertNotNull(sample, "Missing test fixture /day01.txt");
+            String input = new String(sample.readAllBytes(), StandardCharsets.UTF_8);
+            assertEquals("193050", day.part2(input));
+        }
     }
 }
 
