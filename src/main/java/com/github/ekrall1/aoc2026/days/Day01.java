@@ -4,23 +4,31 @@ import java.util.*;
 import java.util.stream.*;
 
 public final class Day01 implements Day {
-    @Override
-    public String part1(String input) {
+
+    private HashMap<Integer, Integer> createMap(String input) {
 
         HashMap<Integer, Integer> map = new HashMap<>();
 
         input.lines().forEach(line -> {
-            String[] parts = line.trim().split("\\s+");
-            if (parts.length == 1) {
-                var cur = Integer.parseInt(parts[0]);
-                map.put(cur, map.getOrDefault(cur, 0) + 1);
-            }
+            String val = line.trim();
+            var cur = Integer.parseInt(val);
+            map.put(cur, map.getOrDefault(cur, 0) + 1);
         });
 
-        List<Integer> sortedKeys = map.entrySet().stream()
-                .sorted(Map.Entry.<Integer, Integer>comparingByValue().reversed())
-                .map(Map.Entry::getKey)
+        return map;
+    }
+
+    private List<Integer> sortKeys(HashMap<Integer, Integer> map) {
+        return map.entrySet().stream().sorted(Map.Entry.<Integer, Integer>comparingByValue()).map(Map.Entry::getKey)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public String part1(String input) {
+
+        var map = createMap(input);
+
+        var sortedKeys = sortKeys(map).reversed();
 
         return Integer.toString(sortedKeys.subList(0, 3).stream().reduce(1, (x, y) -> x * y));
     }
@@ -28,20 +36,9 @@ public final class Day01 implements Day {
     @Override
     public String part2(String input) {
 
-        HashMap<Integer, Integer> map = new HashMap<>();
+        var map = createMap(input);
 
-        input.lines().forEach(line -> {
-            String[] parts = line.trim().split("\\s+");
-            if (parts.length == 1) {
-                var cur = Integer.parseInt(parts[0]);
-                map.put(cur, map.getOrDefault(cur, 0) + 1);
-            }
-        });
-
-        List<Integer> sortedKeys = map.entrySet().stream()
-                .sorted(Map.Entry.<Integer, Integer>comparingByValue())
-                .map(Map.Entry::getKey)
-                .collect(Collectors.toList());
+        var sortedKeys = sortKeys(map);
 
         return Integer.toString(sortedKeys.subList(0, 3).stream().reduce(1, (x, y) -> x * y));
     }
