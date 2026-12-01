@@ -64,3 +64,4 @@ implements the `Day` interface. To add another day:
 
 Day classes receive the entire input as a string and own their parsing. Shared
 utilities can be introduced later if repeated code actually emerges.
+
