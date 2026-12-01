@@ -1,7 +1,9 @@
 package com.github.ekrall1.aoc2026.days;
 
-import java.util.*;
-import java.util.stream.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 public final class Day01 implements Day {
 
