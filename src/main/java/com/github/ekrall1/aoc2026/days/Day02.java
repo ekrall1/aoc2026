@@ -1,5 +1,6 @@
 package com.github.ekrall1.aoc2026.days;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public final class Day02 implements Day {
@@ -22,13 +23,11 @@ public final class Day02 implements Day {
         this.cur = c;
     }
 
-    @Override
-    public String part1(String input) {
-
+    private int computeResult(String instructions) {
         setCur('r');
         int out = 0;
 
-        for (char c : input.toCharArray()) {
+        for (char c : instructions.toCharArray()) {
             int nxtPos = map.get(c);
             int curPos = map.get(getCur());
 
@@ -36,12 +35,42 @@ public final class Day02 implements Day {
             setCur(c);
         }
 
+        return out;
+    }
+
+    private String rearrangeInstructions(String input) {
+        HashMap<Character, Integer> map = new HashMap<>();
+
+        for (char c : input.toCharArray()) {
+            map.put(c, map.getOrDefault(c, 0) + 1);
+        }
+
+        StringBuilder newInstructionsBuilder = new StringBuilder();
+
+        for (char c : "rvbgyo".toCharArray()) {
+            int curCount = map.getOrDefault(c, 0);
+            newInstructionsBuilder.append(String.valueOf(c).repeat(curCount));
+        }
+
+        return newInstructionsBuilder.toString();
+    }
+
+    @Override
+    public String part1(String input) {
+
+        setCur('r');
+        int out = computeResult(input);
+
         return Integer.toString(out);
     }
 
     @Override
     public String part2(String input) {
 
-        return "Not implemented yet";
+        String newInstructions = rearrangeInstructions(input);
+        setCur('r');
+        int out = computeResult(newInstructions);
+
+        return Integer.toString(out);
     }
 }
