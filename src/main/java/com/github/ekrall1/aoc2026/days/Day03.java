@@ -64,7 +64,7 @@ public final class Day03 implements Day {
         var dr = p2.first - p1.first;
         var dc = p2.second - p1.second;
         Pair<Integer> p3 = new Pair<>(p1.first - dc, p1.second + dr);
-        Pair<Integer> p4 = new Pair<>(p2.second - dc, p2.second + dr);
+        Pair<Integer> p4 = new Pair<>(p2.first - dc, p2.second + dr);
         return new PairTuple<>(p3, p4);
     }
 
