@@ -28,4 +28,3 @@ final class Day02Test {
         }
     }
 }
-
