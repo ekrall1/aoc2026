@@ -36,7 +36,8 @@ public final class Day04 implements Day {
 
     @Override
     public String part2(String input) {
-        return "";
+        String line = input.strip().replaceAll("\\R", "");
+        return String.valueOf(getMinInstruction(line));
     };
 
 }
