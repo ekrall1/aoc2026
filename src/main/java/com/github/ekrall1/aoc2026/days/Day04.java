@@ -6,31 +6,20 @@ import java.util.Set;
 
 public final class Day04 implements Day {
 
-    private int getMinInstruction(String line) throws IllegalArgumentException {
-        int minLength = -1;
+    private int getMinInstruction(String line) {
+        int minLength = 1;
 
-        for (minLength = 1; minLength < line.length(); minLength++) {
-            boolean valid = true;
-            for (int j = 0; j < line.length(); j++) {
-                Set<Character> candidate = new HashSet<>();
-                for (int k = j; k < line.length(); k += minLength) {
-                    candidate.add(line.charAt(k));
-                }
-                candidate.remove('?');
-                if (candidate.size() > 1) {
-                    valid = false;
-                    break;
-                }
-                ;
+        for (int j = 0; j < minLength; j++) {
+            Set<Character> candidate = new HashSet<>();
+            for (int k = j; k < line.length(); k += minLength) {
+                candidate.add(line.charAt(k));
             }
-            if (valid)
-                return minLength;
+            candidate.remove('?');
+            if (candidate.size() > 1) {
+                j = -1; // restart
+                minLength++;
+            }
         }
-
-        if (minLength < 1) {
-            throw new IllegalArgumentException("invalid input. no solution could be computed.");
-        }
-
         return minLength;
     }
 
