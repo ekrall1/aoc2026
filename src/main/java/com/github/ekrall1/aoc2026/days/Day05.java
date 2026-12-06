@@ -7,37 +7,32 @@ import java.util.Set;
 
 public final class Day05 implements Day {
 
-    private Long computeNewDisplay(String buttons) {
+    private Long computeNewDisplay(Long display, String buttons) {
 
         if (buttons.equals(""))
             return 0L;
 
-        String cleanButtons = buttons.trim().replaceAll("[\\[\\]]", "");
-        String[] buttonList = cleanButtons.split("\\s+");
-        Long display = 0L;
+        String cur = buttons.trim().replaceAll("[\\[\\]]", "");
 
-        for (int i = 0; i < buttonList.length; i++) {
-            String cur = buttonList[i];
-            Long newDisplay = switch (cur) {
-                case String s when s.matches("^[0-9]+$") ->
-                    display == 0L ? Long.valueOf(s) : Long.valueOf(Long.toString(display) + s);
-                case String s when s.matches("^\\*(\\d+)$") -> Long.valueOf(s.split("\\*")[1]) * display;
-                case String s when s.matches("^\\/(\\d+)$") ->
-                    s.split("\\/")[1].equals("0") ? 0L : Math.floorDiv(display, Long.valueOf(s.split("\\/")[1]));
-                case String s when s.matches("^(\\d+)->(\\d+)$") ->
-                    Long.valueOf(Long.toString(display).replaceAll(s.split("\\->")[0], s.split("\\->")[1]));
-                case String s when s.matches("^oct$") -> Long.parseLong(Long.toOctalString(display));
-                case String s when s.matches("^bksp$") -> {
-                    String displayStr = Long.toString(display);
-                    String displayStrSub = displayStr.substring(0, displayStr.length() - 1);
-                    if (displayStrSub.equals(""))
-                        yield 0L;
-                    yield Long.parseLong(displayStrSub);
-                }
-                default -> 0L;
-            };
-            display = newDisplay;
-        }
+        Long newDisplay = switch (cur) {
+            case String s when s.matches("^[0-9]+$") ->
+                display == 0L ? Long.valueOf(s) : Long.valueOf(Long.toString(display) + s);
+            case String s when s.matches("^\\*(\\d+)$") -> Long.valueOf(s.split("\\*")[1]) * display;
+            case String s when s.matches("^\\/(\\d+)$") ->
+                s.split("\\/")[1].equals("0") ? 0L : Math.floorDiv(display, Long.valueOf(s.split("\\/")[1]));
+            case String s when s.matches("^(\\d+)->(\\d+)$") ->
+                Long.valueOf(Long.toString(display).replaceAll(s.split("\\->")[0], s.split("\\->")[1]));
+            case String s when s.matches("^oct$") -> Long.parseLong(Long.toOctalString(display));
+            case String s when s.matches("^bksp$") -> {
+                String displayStr = Long.toString(display);
+                String displayStrSub = displayStr.substring(0, displayStr.length() - 1);
+                if (displayStrSub.equals(""))
+                    yield 0L;
+                yield Long.parseLong(displayStrSub);
+            }
+            default -> 0L;
+        };
+        display = newDisplay;
         return display;
     }
 
@@ -45,20 +40,24 @@ public final class Day05 implements Day {
 
         Set<String> visited = new HashSet<>();
         Set<Long> displayValues = new HashSet<>();
-        Deque<String> stack = new ArrayDeque<>();
+        Deque<long[]> stack = new ArrayDeque<>();
 
-        stack.push(startNode);
+        stack.push(new long[] { 0L, 0L }); // {display, presses}
 
         while (!stack.isEmpty()) {
-            String cur = stack.pop();
+            long[] cur = stack.pop();
+            long display = cur[0];
+            long presses = cur[1];
+            String key = display + "," + presses;
 
-            if (!visited.contains(cur)) {
-                visited.add(cur);
-                displayValues.add(computeNewDisplay(cur));
-                int count = cur.trim().isEmpty() ? 0 : cur.trim().split("\\s+").length;
-                if (count < 3) {
-                    for (int i = 0; i < choices.length; i++) {
-                        stack.push(cur + " " + choices[i]);
+            if (!visited.contains(key)) {
+                visited.add(key);
+                displayValues.add(display);
+
+                if (presses < 3) {
+                    for (String choice : choices) {
+                        long nextDisplay = computeNewDisplay(display, choice);
+                        stack.push(new long[] { nextDisplay, presses + 1 });
                     }
                 }
             }
