@@ -9,6 +9,7 @@ public final class Days {
             case 2 -> new Day02();
             case 3 -> new Day03();
             case 4 -> new Day04();
+            case 5 -> new Day05();
             default -> throw new IllegalArgumentException("Day " + day + " is not implemented yet");
         };
     }
