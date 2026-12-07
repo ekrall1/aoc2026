@@ -16,9 +16,6 @@ public class Day06 implements Day {
     private record Coordinate(Integer x, Integer y) {
     };
 
-    private record Part2Result(Set<Coordinate> coords, Integer dist) {
-    };
-
     private void buildadjacencyMap(String input) {
         List<String> lines = input.lines().toList();
 
@@ -160,6 +157,8 @@ public class Day06 implements Day {
 
         int finalX = beacon1.x + drTarget * ax + dcTarget * bx;
         int finalY = beacon1.y + drTarget * ay + dcTarget * by;
+
+        System.out.println("ax: " + ax + " ay: " + ay + " bx: " + bx + " by: " + by);
 
         return String.valueOf(finalX + "," + finalY);
     }
