@@ -20,7 +20,7 @@ final class Day07Test {
     }
 
     @Test
-    void part2UsesBothMidpointRulesToFindX() {
+    void part2MatchesExample() {
         String input = """
                 M is between X and U
                 A is at 10,-7

@@ -20,7 +20,7 @@ final class Day03Test {
     }
 
     @Test
-    void part2StartsAsNotImplemented() throws IOException {
+    void part2MatchesExample() throws IOException {
         try (var sample = Day03Test.class.getResourceAsStream("/day03.txt")) {
             assertNotNull(sample, "Missing test fixture /day03.txt");
             String input = new String(sample.readAllBytes(), StandardCharsets.UTF_8);

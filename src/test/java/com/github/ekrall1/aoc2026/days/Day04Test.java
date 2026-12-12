@@ -12,7 +12,7 @@ final class Day04Test {
 
     @Test
     void part1MatchesExample() throws IOException {
-        try (var sample = Day03Test.class.getResourceAsStream("/day04.txt")) {
+        try (var sample = Day04Test.class.getResourceAsStream("/day04.txt")) {
             assertNotNull(sample, "Missing test fixture /day04.txt");
             String input = new String(sample.readAllBytes(), StandardCharsets.UTF_8);
             assertEquals("31", day.part1(input));
@@ -20,8 +20,8 @@ final class Day04Test {
     }
 
     @Test
-    void part2StartsAsNotImplemented() throws IOException {
-        try (var sample = Day03Test.class.getResourceAsStream("/day04.txt")) {
+    void part2MatchesExample() throws IOException {
+        try (var sample = Day04Test.class.getResourceAsStream("/day04.txt")) {
             assertNotNull(sample, "Missing test fixture /day04.txt");
             String input = new String(sample.readAllBytes(), StandardCharsets.UTF_8);
             assertEquals("16", day.part2(input));

@@ -1,10 +1,9 @@
 package com.github.ekrall1.aoc2026.days;
 
 import java.math.BigInteger;
-import java.util.Comparator;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -108,60 +107,79 @@ public class Day07 implements Day {
     }
 
     private String solveCoordinate(String input, String target) {
-        // Put the target last so eliminating all other terms leaves a row for it alone.
-        Comparator<String> order = Comparator.comparing((String name) -> name.equals(target))
-                .thenComparing(Comparator.naturalOrder());
-        Map<String, Equation> pivots = new HashMap<>();
+        Map<String, Integer> columns = new HashMap<>();
+        Matcher names = Pattern.compile("[A-Z]+").matcher(input);
+        while (names.find()) {
+            String name = names.group();
+            if (!name.equals(target)) {
+                columns.putIfAbsent(name, columns.size());
+            }
+        }
+        // The target comes after all other variables, followed by the x and y totals.
+        int targetColumn = columns.size();
+        columns.put(target, targetColumn);
+        BigInteger[][] pivots = new BigInteger[columns.size()][];
 
         for (String line : input.lines().toList()) {
             if (line.isBlank()) {
                 continue;
             }
-            Equation row = toEquation(line.strip(), order);
-            while (!row.terms.isEmpty()) {
-                String name = row.terms.firstKey();
-                if (name.equals(target)) {
-                    BigInteger coefficient = row.terms.get(name);
-                    return exactQuotient(row.x, coefficient) + "," + exactQuotient(row.y, coefficient);
+            BigInteger[] row = toRow(line.strip(), columns);
+            for (int col = 0; col <= targetColumn; col++) {
+                if (row[col].signum() == 0) {
+                    continue;
                 }
-                Equation pivot = pivots.putIfAbsent(name, row);
-                if (pivot == null) {
+                if (col == targetColumn) {
+                    return exactQuotient(row[col + 1], row[col]) + ","
+                            + exactQuotient(row[col + 2], row[col]);
+                }
+                if (pivots[col] == null) {
+                    pivots[col] = row;
                     break;
                 }
-                row = row.eliminate(name, pivot);
+                eliminate(row, pivots[col], col);
             }
         }
         throw new IllegalArgumentException("Could not determine coordinates for " + target);
     }
 
-    private Equation toEquation(String line, Comparator<String> order) {
-        String name = line.split("\\s+", 2)[0];
-        LineInstruction instruction = getLineInstruction(line);
-        TreeMap<String, BigInteger> terms = new TreeMap<>(order);
-        addTerm(terms, name, BigInteger.ONE);
-        if (instruction.coords != null) {
-            return new Equation(terms, BigInteger.valueOf(instruction.coords.x),
-                    BigInteger.valueOf(instruction.coords.y));
-        }
-        if (instruction.offsets != null) {
-            addTerm(terms, instruction.offsets.from, BigInteger.ONE.negate());
-            return new Equation(terms, BigInteger.valueOf(instruction.offsets.xOff),
-                    BigInteger.valueOf(instruction.offsets.yOff));
-        }
+    private BigInteger[] toRow(String line, Map<String, Integer> columns) {
+        int locationColumn = columns.get(line.split("\\s+", 2)[0]);
+        int xColumn = columns.size();
+        int yColumn = xColumn + 1;
+        BigInteger[] row = new BigInteger[yColumn + 1];
+        Arrays.fill(row, BigInteger.ZERO);
+        row[locationColumn] = BigInteger.ONE;
 
-        // A midpoint M between A and B means 2M - A - B = 0.
-        addTerm(terms, name, BigInteger.ONE);
-        addTerm(terms, instruction.between.first, BigInteger.ONE.negate());
-        addTerm(terms, instruction.between.second, BigInteger.ONE.negate());
-        return new Equation(terms, BigInteger.ZERO, BigInteger.ZERO);
+        LineInstruction instruction = getLineInstruction(line);
+        if (instruction.coords != null) {
+            row[xColumn] = BigInteger.valueOf(instruction.coords.x);
+            row[yColumn] = BigInteger.valueOf(instruction.coords.y);
+        } else if (instruction.offsets != null) {
+            int from = columns.get(instruction.offsets.from);
+            row[from] = row[from].subtract(BigInteger.ONE);
+            row[xColumn] = BigInteger.valueOf(instruction.offsets.xOff);
+            row[yColumn] = BigInteger.valueOf(instruction.offsets.yOff);
+        } else {
+            // A midpoint M between A and B means 2M - A - B = 0.
+            int first = columns.get(instruction.between.first);
+            int second = columns.get(instruction.between.second);
+            row[locationColumn] = BigInteger.TWO;
+            row[first] = row[first].subtract(BigInteger.ONE);
+            row[second] = row[second].subtract(BigInteger.ONE);
+        }
+        return row;
     }
 
-    private static void addTerm(Map<String, BigInteger> terms, String name, BigInteger coefficient) {
-        BigInteger sum = terms.getOrDefault(name, BigInteger.ZERO).add(coefficient);
-        if (sum.signum() == 0) {
-            terms.remove(name);
-        } else {
-            terms.put(name, sum);
+    private static void eliminate(BigInteger[] row, BigInteger[] pivot, int col) {
+        // Scale the rows before subtracting so no fractions enter the matrix.
+        BigInteger commonFactor = row[col].gcd(pivot[col]);
+        BigInteger rowScale = pivot[col].divide(commonFactor);
+        BigInteger pivotScale = row[col].divide(commonFactor);
+        for (int i = col; i < row.length; i++) {
+            if (row[i].signum() != 0 || pivot[i].signum() != 0) {
+                row[i] = row[i].multiply(rowScale).subtract(pivot[i].multiply(pivotScale));
+            }
         }
     }
 
@@ -171,21 +189,5 @@ public class Day07 implements Day {
             throw new IllegalArgumentException("Target coordinates are not integers");
         }
         return result[0];
-    }
-
-    private record Equation(TreeMap<String, BigInteger> terms, BigInteger x, BigInteger y) {
-        private Equation eliminate(String name, Equation pivot) {
-            BigInteger rowFactor = pivot.terms.get(name);
-            BigInteger pivotFactor = terms.get(name);
-            BigInteger commonFactor = rowFactor.gcd(pivotFactor);
-            BigInteger rowScale = rowFactor.divide(commonFactor);
-            BigInteger pivotScale = pivotFactor.divide(commonFactor);
-            TreeMap<String, BigInteger> remaining = new TreeMap<>(terms.comparator());
-            terms.forEach((key, value) -> addTerm(remaining, key, value.multiply(rowScale)));
-            pivot.terms.forEach((key, value) -> addTerm(remaining, key, value.multiply(pivotScale).negate()));
-            return new Equation(remaining,
-                    x.multiply(rowScale).subtract(pivot.x.multiply(pivotScale)),
-                    y.multiply(rowScale).subtract(pivot.y.multiply(pivotScale)));
-        }
     }
 }
