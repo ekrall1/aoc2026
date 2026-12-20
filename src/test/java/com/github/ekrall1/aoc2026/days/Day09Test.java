@@ -24,7 +24,7 @@ final class Day09Test {
         try (var sample = Day09Test.class.getResourceAsStream("/day09.txt")) {
             assertNotNull(sample, "Missing test fixture /day09.txt");
             String input = new String(sample.readAllBytes(), StandardCharsets.UTF_8);
-            assertEquals("", day.part2(input));
+            assertEquals("662985", day.part2(input));
         }
     }
 }
